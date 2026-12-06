@@ -1,0 +1,52 @@
+services:
+  web:
+    build: .
+    container_name: freightpro-web
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: freightpro
+      DB_USER: freightpro
+      DB_PASSWORD: ${DOCKER_DB_PASSWORD:?Set DOCKER_DB_PASSWORD in .env}
+      DB_RETRIES: "30"          # wait for MySQL to finish starting
+      ML_API_URL: "http://ml-api:5001"   # reach the ML service via Docker network
+    depends_on:
+      - db
+      - ml-api
+
+  db:
+    image: mysql:8.0
+    container_name: freightpro-db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DOCKER_DB_ROOT_PASSWORD:?Set DOCKER_DB_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: freightpro
+      MYSQL_USER: freightpro
+      MYSQL_PASSWORD: ${DOCKER_DB_PASSWORD:?Set DOCKER_DB_PASSWORD in .env}
+    ports:
+      - "3307:3306"             # host 3307 -> container 3306 (host MySQL80 keeps 3306)
+    volumes:
+      - freightpro-data:/var/lib/mysql
+      # Scripts run once, in alphabetical order, when the data volume is empty.
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+
+  ml-api:
+    build:
+      context: .
+      dockerfile: ml/Dockerfile.ml
+    container_name: freightpro-ml-api
+    ports:
+      - "5001:5001"
+    environment:
+      ML_HOST: "0.0.0.0"
+      ML_PORT: "5001"
+    volumes:
+      # Mount reports and artifacts so the trained model persists
+      - ./ml/artifacts:/app/artifacts
+      - ./ml/reports:/app/reports
+      - ./ml/data:/app/data
+
+volumes:
+  freightpro-data:

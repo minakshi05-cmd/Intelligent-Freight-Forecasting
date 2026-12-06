@@ -1,0 +1,50 @@
+{
+  "generated_at": "2026-10-13T18:47:48.092470",
+  "dataset_source": "SYNTHETIC_DEMONSTRATION",
+  "dataset_total_rows": 28224,
+  "train_rows": 23520,
+  "test_rows": 4704,
+  "split_method": "Chronological \u2014 last 6 months held out",
+  "target_variable": "freight_rate_inr_mt",
+  "target_units": "INR/MT",
+  "features_used": [
+    "origin_port",
+    "origin_country",
+    "destination_port",
+    "destination_country",
+    "vessel_type",
+    "cargo_type",
+    "month",
+    "route_3m_avg_rate",
+    "route_6m_avg_rate"
+  ],
+  "selected_model": "Gradient Boosting Regressor",
+  "selection_criterion": "Lowest RMSE on held-out test set",
+  "model_results": [
+    {
+      "model": "Baseline (Mean)",
+      "mae": 947.6762,
+      "rmse": 1188.9242,
+      "r2": -0.0213
+    },
+    {
+      "model": "Linear Regression",
+      "mae": 109.579,
+      "rmse": 147.219,
+      "r2": 0.9843
+    },
+    {
+      "model": "Random Forest Regressor",
+      "mae": 62.746,
+      "rmse": 86.6487,
+      "r2": 0.9946
+    },
+    {
+      "model": "Gradient Boosting Regressor",
+      "mae": 53.7639,
+      "rmse": 75.9455,
+      "r2": 0.9958
+    }
+  ],
+  "note": "All metrics evaluate performance on SYNTHETIC demonstration data. They do NOT establish real-world freight-market forecast accuracy."
+}
